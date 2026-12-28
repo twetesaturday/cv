@@ -1,91 +1,47 @@
-/*==================== MENU SHOW Y HIDDEN ====================*/
-const navMenu = document.getElementById('nav-menu'),
-navToggle = document.getElementById('nav-toggle'),
-navClose = document.getElementById('nav-close')
+const menu = document.getElementById('nav-menu')
+const toggle = document.getElementById('nav-toggle')
 
-/*===== MENU SHOW =====*/
-/* Validate if constant exists */
-if (navToggle) {
-    navToggle.addEventListener('click', () => {
-        navMenu.classList.add('show-menu')
-    })
+function setMenu(open) {
+    menu.classList.toggle('show-menu', open)
+    toggle.setAttribute('aria-expanded', open)
+    if (open) menu.querySelector('a').focus({preventScroll: true})
+    else toggle.focus()
 }
 
-/*===== MENU HIDDEN =====*/
-/* Validate if constant exists */
-if (navClose) {
-    navClose.addEventListener('click', () => {
-      navMenu.classList.remove('show-menu');  
-    })
+toggle.addEventListener('click', () => setMenu(!menu.classList.contains('show-menu')))
+document.getElementById('nav-close').addEventListener('click', () => setMenu(false))
+menu.addEventListener('click', event => {
+    if (event.target.closest('a') && menu.classList.contains('show-menu')) setMenu(false)
+})
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.classList.contains('show-menu')) setMenu(false)
+})
+
+const tabs = [...document.querySelectorAll('[role="tab"]')]
+function selectTab(selected) {
+    for (const tab of tabs) {
+        const active = tab === selected
+        tab.setAttribute('aria-selected', active)
+        tab.tabIndex = active ? 0 : -1
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !active
+    }
+    selected.focus()
 }
 
-/*==================== REMOVE MENU MOBILE ====================*/
-const navLink = document.querySelectorAll('.nav__link')
-
-function linkAction(){
-    // When we click on each nav__link, we remove the show-menu class
-    navMenu.classList.remove('show-menu')
-}
-navLink.forEach(n => n.addEventListener('click', linkAction))
-
-/*==================== ACCORDION SKILLS ====================*/
-// const skillsContent = document.getElementsByClassName('skills__content'),
-// skillsHeader = document.querySelectorAll('.skills__header')
-
-// function toggleSkills() {
-//     let itemClass = this.parentNode.className
-
-//     for (i = 0; i < skillsContent.length; i++) {
-//         skillsContent[i].className = 'skills__content skills__close'
-//     }
-
-//     if (itemClass === 'skills__content skills__close') {
-//         this.parentNode.className = 'skills__content skills__open'
-//     }
-// }
-
-// skillsHeader.forEach((el) => {
-//     el.addEventListener('click', toggleSkills);
-// })
-
-/*==================== QUALIFICATION TABS ====================*/
-const tabs = document.querySelectorAll('[data-target'),
-tabContents = document.querySelectorAll('[data-content]')
-
-tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-        const target = document.querySelector(tab.dataset.target)
-
-        tabContents.forEach(tabContent => {
-            tabContent.classList.remove('qualification__active')
-        })
-        target.classList.add('qualification__active')
-
-        tabs.forEach(tab => {
-            tab.classList.remove('qualification__active')
-        })
-        tab.classList.add('qualification__active')
+tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectTab(tab))
+    tab.addEventListener('keydown', event => {
+        const next = {
+            ArrowRight: (index + 1) % tabs.length,
+            ArrowLeft: (index + tabs.length - 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1
+        }[event.key]
+        if (next === undefined) return
+        event.preventDefault()
+        selectTab(tabs[next])
     })
 })
-/*==================== SERVICES MODAL ====================*/
-
-
-/*==================== PORTFOLIO SWIPER  ====================*/
-let swiper = new Swiper(".portfolio__container", {
-    cssMode: true,
-    loop: true,
-    navigation: {
-      nextEl: ".swiper-button-next",
-      prevEl: ".swiper-button-prev",
-    },
-    pagination: {
-      el: ".swiper-pagination",
-      clickable: true,
-    }
-  });
-
-/*==================== TESTIMONIAL ====================*/
-
 
 /*==================== SCROLL SECTIONS ACTIVE LINK ====================*/
 const sections = document.querySelectorAll('section[id]')
@@ -95,8 +51,8 @@ function scrollActive(){
 
     sections.forEach(current =>{
         const sectionHeight = current.offsetHeight
-        const sectionTop = current.offsetTop - 50;
-        sectionId = current.getAttribute('id')
+        const sectionTop = current.offsetTop - 80;
+        const sectionId = current.getAttribute('id')
 
         if(scrollY > sectionTop && scrollY <= sectionTop + sectionHeight){
             document.querySelector('.nav__menu a[href*=' + sectionId + ']').classList.add('active-link')
@@ -125,30 +81,16 @@ window.addEventListener('scroll', scrollUp)
 
 /*==================== DARK LIGHT THEME ====================*/ 
 const themeButton = document.getElementById('theme-button')
-const darkTheme = 'dark-theme'
-const iconTheme = 'uil-sun'
-
-// Previously selected topic (if user selected)
-const selectedTheme = localStorage.getItem('selected-theme')
-const selectedIcon = localStorage.getItem('selected-icon')
-
-// We obtain the current theme that the interface has by validating the dark-theme class
-const getCurrentTheme = () => document.body.classList.contains(darkTheme) ? 'dark' : 'light'
-const getCurrentIcon = () => themeButton.classList.contains(iconTheme) ? 'uil-moon' : 'uil-sun'
-
-// We validate if the user previously chose a topic
-if (selectedTheme) {
-  // If the validation is fulfilled, we ask what the issue was to know if we activated or deactivated the dark
-  document.body.classList[selectedTheme === 'dark' ? 'add' : 'remove'](darkTheme)
-  themeButton.classList[selectedIcon === 'uil-moon' ? 'add' : 'remove'](iconTheme)
+function applyTheme(dark) {
+    document.body.classList.toggle('dark-theme', dark)
+    themeButton.classList.toggle('uil-sun', dark)
+    themeButton.classList.toggle('uil-moon', !dark)
+    themeButton.setAttribute('aria-pressed', dark)
 }
 
-// Activate / deactivate the theme manually with the button
+applyTheme(localStorage.getItem('selected-theme') === 'dark')
 themeButton.addEventListener('click', () => {
-    // Add or remove the dark / icon theme
-    document.body.classList.toggle(darkTheme)
-    themeButton.classList.toggle(iconTheme)
-    // We save the theme and the current icon that the user chose
-    localStorage.setItem('selected-theme', getCurrentTheme())
-    localStorage.setItem('selected-icon', getCurrentIcon())
+    const dark = !document.body.classList.contains('dark-theme')
+    applyTheme(dark)
+    localStorage.setItem('selected-theme', dark ? 'dark' : 'light')
 })
