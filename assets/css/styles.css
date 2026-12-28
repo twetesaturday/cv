@@ -491,6 +491,12 @@ img {
   border-radius: 1px;
 }
 
+body.dark-theme .history-company img {
+  background-color: #f8f7fc;
+  border-radius: 4px;
+  padding: 2px;
+}
+
 .history-highlights {
   grid-column: 1 / -1;
   margin: .5rem 0 0 1.25rem;
